@@ -1,27 +1,16 @@
 import re
 import sys
 
-from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 
+from src.config.prompt_loader import get_prompt
 from src.retrieval.vector_store import load_vector_store
 from src.retrieval.retriever import retrieve
 
 LLM_MODEL = "llama3.2"
 TOP_K = 5
 
-# Prompt lives here for Phase 1. In Phase 2 we move it into a versioned config file.
-SYSTEM_PROMPT = """You answer questions using ONLY the numbered context passages provided.
-Rules:
-- Use only information stated in the passages. Do not use outside knowledge.
-- After each claim, cite the passage number in square brackets, like [1] or [2].
-- If the passages do not contain the answer, reply exactly: I cannot answer this from the provided documents.
-- Be concise."""
-
-prompt = ChatPromptTemplate.from_messages([
-    ("system", SYSTEM_PROMPT),
-    ("human", "Context passages:\n\n{context}\n\nQuestion: {question}"),
-])
+prompt, PROMPT_VERSION = get_prompt()
 
 
 def format_context(results):
@@ -70,6 +59,7 @@ def show(question, store, llm):
             print("      " + doc.page_content[:200].replace("\n", " ") + "...")
         else:
             print(f"  [{n}] INVALID: the model cited a passage that doesn't exist")
+
 
 if __name__ == "__main__":
     store = load_vector_store()

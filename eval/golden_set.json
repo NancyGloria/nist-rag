@@ -1,0 +1,38 @@
+[
+  {
+    "id": "q001",
+    "question": "What are the characteristics of trustworthy AI systems?",
+    "reference_answer": "The characteristics of trustworthy AI systems include:\n\n1. Valid and Reliable\n2. Safe\n3. Secure and Resilient\n4. Accountable and Transparent\n5. Explainable and Interpretable\n6. Privacy-Enhanced\n7. Fair with harmful bias managed.",
+    "source": "nist_ai_rmf_1_0.pdf",
+    "pdf_page": 17,
+    "answerable": true,
+    "type": "semantic"
+  },
+  {
+    "id": "q002",
+    "question": "What does practice PO.1.1 say?",
+    "reference_answer": "Identify and document all security requirements for the organization’s software development infrastructures and processes, and maintain the requirements over time.",
+    "source": "nist_sp_800_218.pdf",
+    "pdf_page": 14,
+    "answerable": true,
+    "type": "identifier"
+  },
+  {
+    "id": "q003",
+    "question": "What is the capital of France?",
+    "reference_answer": null,
+    "source": null,
+    "pdf_page": null,
+    "answerable": false,
+    "type": "unanswerable"
+  },
+   {
+    "id": "q004",
+    "question": "What is the task of PS.1.1?",
+    "reference_answer":"Store all forms of code – including source code, executable code, and configuration-as-code – based on the principle of least privilege so that only authorized personnel, tools, services, etc. have access",
+    "source": "nist_sp_800_218.pdf",
+    "pdf_page": 18,
+    "answerable": true,
+    "type": "identifier"
+  }
+]

@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 
 PATH = Path("eval/golden_set.json")
-REQUIRED = ["id", "question", "reference_answer", "source", "pdf_page", "answerable", "type"]
+REQUIRED = ["id", "question", "reference_answer", "source", "pdf_pages", "answerable", "type"]
 TYPES = {"identifier", "semantic", "unanswerable"}
 
 
@@ -32,15 +32,18 @@ def main():
             ref = item.get("reference_answer") or ""
             if not ref.strip() or ref.strip().startswith("<"):
                 problems.append(f"{label}: reference_answer is empty or still a placeholder")
+            if ref != ref.strip():
+                problems.append(f"{label}: reference_answer has leading or trailing spaces")
             if not item.get("source") or not (Path("data") / item["source"]).exists():
                 problems.append(f"{label}: source file not found in data/")
-            if not isinstance(item.get("pdf_page"), int):
-                problems.append(f"{label}: pdf_page must be a number")
+            pages = item.get("pdf_pages")
+            if not (isinstance(pages, list) and pages and all(isinstance(p, int) for p in pages)):
+                problems.append(f"{label}: pdf_pages must be a non-empty list of numbers, e.g. [18] or [18, 19]")
             if item.get("type") == "unanswerable":
                 problems.append(f"{label}: answerable is true but type is 'unanswerable'")
         else:
-            if item.get("source") or item.get("pdf_page") or item.get("reference_answer"):
-                problems.append(f"{label}: unanswerable items must have null source, page and answer")
+            if item.get("source") or item.get("pdf_pages") or item.get("reference_answer"):
+                problems.append(f"{label}: unanswerable items must have null source, pdf_pages and answer")
             if item.get("type") != "unanswerable":
                 problems.append(f"{label}: answerable is false but type is not 'unanswerable'")
 

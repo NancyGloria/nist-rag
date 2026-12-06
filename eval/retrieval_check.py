@@ -1,19 +1,24 @@
 import json
 from pathlib import Path
 
-from src.generation.pipeline import TOP_N, MIN_RERANK_SCORE
+from src.generation.pipeline import MIN_RERANK_SCORE
 from src.retrieval.hybrid_retriever import build_hybrid
 from src.retrieval.reranker import Reranker, FIRST_STAGE_K
 
 GOLDEN = Path("eval/golden_set.json")
+CUTOFFS = (3, 5, 10)
 
 
 def page_hit(docs, item):
-    """True if any retrieved chunk is from the expected file and PDF page."""
+    """True if any chunk is from the expected file and one of the expected PDF pages."""
     return any(
-        d.metadata["source"] == item["source"] and d.metadata["page"] == item["pdf_page"]
+        d.metadata["source"] == item["source"] and d.metadata["page"] in item["pdf_pages"]
         for d in docs
     )
+
+
+def fmt(x):
+    return "-" if x is None else ("HIT" if x else "MISS")
 
 
 def main():
@@ -21,42 +26,44 @@ def main():
     hybrid = build_hybrid()
     reranker = Reranker()
 
-    rows = []
+    cols = ["vector@5", "hybrid@5", f"hybrid@{FIRST_STAGE_K}"] + [f"rerank@{n}" for n in CUTOFFS]
+    print(f"{'id':6} {'type':13} " + " ".join(f"{c:10}" for c in cols) + " best_score")
+
+    totals = {c: 0 for c in cols}
+    n_answerable = 0
+    unanswerable_scores = []
+
     for item in items:
         q = item["question"]
-        vector_docs = [hybrid.by_id[c] for c in hybrid.vector_ranked(q, 5)]
-        hybrid_docs = [d for d, *_ in hybrid.retrieve(q, k=5)]
         candidates = [d for d, *_ in hybrid.retrieve(q, k=FIRST_STAGE_K)]
-        reranked = reranker.rerank(q, candidates, top_n=TOP_N)
-        best = reranked[0][1]
+        ranked = reranker.rerank(q, candidates, top_n=len(candidates))
+        best = ranked[0][1]
 
-        if item["answerable"]:
-            rows.append((item["id"], item["type"],
-                         page_hit(vector_docs, item),
-                         page_hit(hybrid_docs, item),
-                         page_hit([d for d, _ in reranked], item),
-                         best))
-        else:
-            rows.append((item["id"], item["type"], None, None, None, best))
+        if not item["answerable"]:
+            unanswerable_scores.append(best)
+            print(f"{item['id']:6} {item['type']:13} " + " ".join(f"{'-':10}" for _ in cols) + f" {best:.2f}")
+            continue
 
-    print(f"{'id':6} {'type':13} {'vector@5':9} {'hybrid@5':9} {'rerank@' + str(TOP_N):9} best_rerank_score")
-    for id_, typ, v, h, r, best in rows:
-        fmt = lambda x: "-" if x is None else ("HIT" if x else "MISS")
-        print(f"{id_:6} {typ:13} {fmt(v):9} {fmt(h):9} {fmt(r):9} {best:.2f}")
+        vector_docs = [hybrid.by_id[c] for c in hybrid.vector_ranked(q, 5)]
+        results = [
+            page_hit(vector_docs, item),
+            page_hit(candidates[:5], item),
+            page_hit(candidates, item),
+        ] + [page_hit([d for d, _ in ranked[:n]], item) for n in CUTOFFS]
 
-    answerable = [r for r in rows if r[2] is not None]
-    n = len(answerable)
-    if n:
-        print(f"\nAnswerable questions: {n}")
-        print(f"  vector@5 hits:        {sum(r[2] for r in answerable)}/{n}")
-        print(f"  hybrid@5 hits:        {sum(r[3] for r in answerable)}/{n}")
-        print(f"  hybrid+rerank@{TOP_N} hits: {sum(r[4] for r in answerable)}/{n}")
+        n_answerable += 1
+        for c, r in zip(cols, results):
+            totals[c] += r
+        print(f"{item['id']:6} {item['type']:13} " + " ".join(f"{fmt(r):10}" for r in results) + f" {best:.2f}")
 
-    unans = [r for r in rows if r[2] is None]
-    if unans:
-        declined = sum(r[5] < MIN_RERANK_SCORE for r in unans)
-        print(f"\nUnanswerable questions: {len(unans)} | declined by score gate "
-              f"(threshold {MIN_RERANK_SCORE}): {declined}/{len(unans)}")
+    print(f"\nAnswerable questions: {n_answerable}")
+    for c in cols:
+        print(f"  {c:12} {totals[c]}/{n_answerable}")
+
+    if unanswerable_scores:
+        declined = sum(s < MIN_RERANK_SCORE for s in unanswerable_scores)
+        print(f"\nUnanswerable: {len(unanswerable_scores)} | declined by score gate "
+              f"(threshold {MIN_RERANK_SCORE}): {declined}/{len(unanswerable_scores)}")
 
 
 if __name__ == "__main__":

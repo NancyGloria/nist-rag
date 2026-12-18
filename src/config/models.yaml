@@ -1,0 +1,11 @@
+generator:
+  provider: groq
+  model: qwen/qwen3.8-27b
+
+judge:
+  provider: groq
+  model: openai/gpt-oss-20b
+  max_tokens: 4096
+
+retrieval:
+  top_n: 5

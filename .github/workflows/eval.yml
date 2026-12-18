@@ -1,0 +1,105 @@
+name: RAG evaluation
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HF_HOME: ${{ github.workspace }}/.hf-cache
+  HF_HUB_DISABLE_SYMLINKS_WARNING: "1"
+
+jobs:
+  tests:
+    name: Unit tests (no API key needed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          grep -v -i -E '^(pywin32|pypiwin32|pyreadline3|win32)' requirements.txt > requirements-ci.txt
+          pip install -r requirements-ci.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+      - name: Run tests
+        run: python -m pytest tests -q
+
+  evaluate:
+    name: Evaluation gate (Groq)
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          grep -v -i -E '^(pywin32|pypiwin32|pyreadline3|win32)' requirements.txt > requirements-ci.txt
+          pip install -r requirements-ci.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+      - name: Check the API key secret exists
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "::error::GROQ_API_KEY secret is missing (repository Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+
+      - name: Download the NIST documents
+        run: |
+          mkdir -p data
+          curl -fsSL --retry 3 -o data/nist_ai_rmf_1_0.pdf "https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf"
+          curl -fsSL --retry 3 -o data/nist_csf_2_0.pdf "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
+          curl -fsSL --retry 3 -o data/nist_sp_800_218.pdf "https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-218.pdf"
+
+      - name: Verify the documents match the golden set
+        run: |
+          sed -i 's/\r$//' data/checksums.txt
+          cd data && sha256sum -c checksums.txt
+
+      - name: Cache embedding and reranker models
+        uses: actions/cache@v6
+        with:
+          path: .hf-cache
+          key: hf-models-${{ hashFiles('src/retrieval/vector_store.py', 'src/retrieval/reranker.py', 'src/ingestion/chunker.py') }}
+
+      - name: Build the vector store
+        run: python -m src.retrieval.vector_store
+
+      - name: Run the evaluation gate
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python -m eval.run_eval --ids-file eval/ci_ids.txt --gate --pause 25
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: eval-results
+          path: eval/results/*.json
+          if-no-files-found: ignore

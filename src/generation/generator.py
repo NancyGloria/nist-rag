@@ -22,11 +22,18 @@ def format_context(results):
     return "\n\n".join(parts)
 
 
+CITATION_PATTERNS = [
+    re.compile(r"\[([\d,\s]+)\]"),                    # [1] or [1, 3]
+    re.compile(r"【\s*(\d+)\s*(?:†[^】]*)?】"),          # 【1】 or 【2†L1-L9】
+]
+
+
 def cited_numbers(text):
-    """Find passage numbers the model cited, e.g. [1] or [1, 3]."""
+    """Find passage numbers cited in the answer. Accepts [1], [1, 3], 【1】 and 【2†L1-L9】."""
     nums = set()
-    for group in re.findall(r"\[([\d,\s]+)\]", text):
-        nums.update(int(n) for n in re.findall(r"\d+", group))
+    for pattern in CITATION_PATTERNS:
+        for group in pattern.findall(text):
+            nums.update(int(n) for n in re.findall(r"\d+", group))
     return sorted(nums)
 
 

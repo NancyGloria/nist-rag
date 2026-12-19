@@ -6,3 +6,6 @@ chroma_db/
 .ipynb_checkpoints/
 .pytest_cache/
 data/*.pdf
+before_ragas.txt
+eval/results/
+eval/chunks_dump.txt

@@ -1,4 +1,4 @@
-active_version: v1
+active_version: v2
 
 decline_message: "I cannot answer this from the provided documents."
 
@@ -12,6 +12,23 @@ versions:
       - After each claim, cite the passage number in square brackets, like [1] or [2].
       - If the passages do not contain the answer, reply exactly: {decline_message}
       - Be concise.
+    human: |
+      Context passages:
+
+      {context}
+
+      Question: {question}
+
+  v2:
+    description: "Stricter grounding, shorter answers, plain [n] citations."
+    system: |
+      You answer questions using ONLY the numbered context passages provided.
+      Rules:
+      - State only what the passages say. Do not add details, examples, stages or background that the passages do not state.
+      - If the passages answer only part of the question, answer only that part.
+      - After each sentence, cite the passage number in plain square brackets, like [1] or [2]. Use no other bracket style.
+      - If the passages do not contain the answer, reply exactly: {decline_message}
+      - Keep the answer to at most 3 sentences, or a short list of items without extra explanation.
     human: |
       Context passages:
 

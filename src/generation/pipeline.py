@@ -33,7 +33,7 @@ def answer_question(question, hybrid, reranker, llm):
     answer_question.last_meta = msg.response_metadata
     text = msg.content.strip()
 
-    if text.startswith(DECLINE):
+    if DECLINE in text:
         return {"status": "declined_by_model", "answer": DECLINE,
                 "sources": [], "best_score": best, "retrieved": retrieved}
 

@@ -62,7 +62,7 @@ def main():
                 bad = value is None or (isinstance(value, float) and math.isnan(value))
                 scores.append("none" if bad else round(float(value), 3))
             except Exception as e:
-                scores.append(f"ERR:{type(e).__name__}")
+                scores.append(f"ERR:{type(e).__name__}: {str(e)[:400]}")
         print(f"{row['id']:6} saved={str(row.get('faithfulness')):6} new={scores}", flush=True)
         all_scores += [s for s in scores if isinstance(s, float)]
 

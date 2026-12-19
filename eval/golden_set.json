@@ -55,7 +55,7 @@
   },
     {
     "id": "q007",
-    "question": "What are the subcategories of incident recovery plan excecution in Recover function",
+  "question": "What are the subcategories of incident recovery plan execution in the Recover function?",
     "reference_answer":"RC.RP-01, RC.RP-02, RC.RP-03, RC.RP-04, RC.RP-05 and RC.RP-06.",
     "source": "nist_csf_2_0.pdf",
     "pdf_pages": [27,28],
@@ -212,7 +212,17 @@
     "pdf_pages": null,
     "answerable": false,
     "type": "unanswerable"
+  },
+  {
+    "id": "q102",
+    "question": "What are the subcategories of incident recovery plan excecution in the Recover function?",
+    "reference_answer": "RC.RP-01, RC.RP-02, RC.RP-03, RC.RP-04, RC.RP-05 and RC.RP-06.",
+    "source": "nist_csf_2_0.pdf",
+    "pdf_pages": [27, 28],
+    "answerable": true,
+    "type": "identifier",
+    "has_typo": true,
+    "variant_of": "q007"
   }
-
  
 ]

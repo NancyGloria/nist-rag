@@ -6,7 +6,7 @@ from src.retrieval.hybrid_retriever import build_hybrid
 from src.retrieval.reranker import Reranker, FIRST_STAGE_K
 
 GOLDEN = Path("eval/golden_set.json")
-CUTOFFS = (3, 5, 10)
+CUTOFFS = (3, 5, 6, 8, 10)
 
 
 def page_hit(docs, item):

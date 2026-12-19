@@ -5,7 +5,8 @@ generator:
 judge:
   provider: groq
   model: openai/gpt-oss-20b
+  fallback_model: openai/gpt-oss-120b
   max_tokens: 4096
 
 retrieval:
-  top_n: 5
+  top_n: 8

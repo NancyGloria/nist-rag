@@ -11,7 +11,7 @@ from pathlib import Path
 from ragas.metrics.collections import Faithfulness
 
 from eval.gate import evaluate_gate, load_thresholds
-from src.config.llm_factory import get_chat_model, get_ragas_llm, describe
+from src.config.llm_factory import get_chat_model, get_ragas_llm, describe, load_models
 from src.generation.generator import PROMPT_VERSION
 from src.generation.pipeline import answer_question, TOP_N
 from src.retrieval.hybrid_retriever import build_hybrid
@@ -46,25 +46,36 @@ def page_hit(docs, item):
     )
 
 
-def score_faithfulness(question, answer, contexts, retries=2, wait=20):
-    """Return (value, note). Builds a fresh judge client per attempt (reusing one
-    fails with 'Event loop is closed') and retries on errors or empty scores."""
-    last_error = None
-    for attempt in range(retries + 1):
-        if attempt:
+def judge_models():
+    """Primary judge first, then the fallback (if one is configured)."""
+    cfg = load_models()["judge"]
+    models = [cfg["model"]]
+    fallback = cfg.get("fallback_model")
+    if fallback and fallback != cfg["model"]:
+        models.append(fallback)
+    return models
+
+
+def score_faithfulness(question, answer, contexts, wait=10):
+    """Return (value, note, judge_model_used). Tries each judge once, in order.
+    A fresh client is built per call, because reusing one fails with 'Event loop is closed'."""
+    errors = []
+    for i, model in enumerate(judge_models()):
+        if i:
             time.sleep(wait)
         try:
-            metric = Faithfulness(llm=get_ragas_llm())
+            metric = Faithfulness(llm=get_ragas_llm(model))
             value = metric.score(
                 user_input=question, response=clean(answer), retrieved_contexts=contexts
             ).value
             if value is None or (isinstance(value, float) and math.isnan(value)):
-                last_error = "RAGAS returned no score"
+                errors.append(f"{model}: no score returned")
                 continue
-            return float(value), (f"scored on attempt {attempt + 1}" if attempt else None)
+            note = None if i == 0 else f"scored by fallback judge after: {errors[-1]}"
+            return float(value), note, model
         except Exception as e:
-            last_error = f"{type(e).__name__}: {e}"[:700]
-    return None, f"judge failed after {retries + 1} attempts: {last_error}"
+            errors.append(f"{model}: {type(e).__name__}: {e}"[:300])
+    return None, "judge failed: " + " | ".join(errors), None
 
 
 def show(row):
@@ -79,7 +90,6 @@ def main():
     ap.add_argument("--no-judge", action="store_true", help="skip RAGAS; generation and simple checks only")
     ap.add_argument("--gate", action="store_true", help="apply eval/thresholds.yaml; exit 1 on quality failure, 2 on infrastructure failure")
     ap.add_argument("--pause", type=float, default=15.0, help="seconds to wait between questions (rate limits)")
-    ap.add_argument("--retries", type=int, default=2, help="judge retries per answer")
     args = ap.parse_args()
 
     if args.gate and args.no_judge:
@@ -99,7 +109,8 @@ def main():
     hybrid = build_hybrid()
     reranker = Reranker()
     gen_llm = get_chat_model("generator")
-    print(f"Generator: {describe('generator')} | Judge: {describe('judge')} | top_n {TOP_N}")
+    judges = judge_models()
+    print(f"Generator: {describe('generator')} | Judge: {judges[0]} (fallback: {judges[1] if len(judges) > 1 else 'none'}) | top_n {TOP_N}")
 
     rows = []
     for n, qid in enumerate(ids):
@@ -138,11 +149,11 @@ def main():
 
         if answered and not args.no_judge:
             t1 = time.perf_counter()
-            value, note = score_faithfulness(
-                item["question"], r["answer"],
-                [d.page_content for d in r["retrieved"]], retries=args.retries,
+            value, note, used = score_faithfulness(
+                item["question"], r["answer"], [d.page_content for d in r["retrieved"]]
             )
             row["faithfulness"] = None if value is None else round(value, 3)
+            row["judge_model"] = used
             if note:
                 row["judge_note"] = note
             row["judge_seconds"] = round(time.perf_counter() - t1, 1)
@@ -166,6 +177,9 @@ def main():
         "false_answers": sum(r["status"] == "answered" for r in unanswerable_ok),
         "behaved_correctly": f"{sum(bool(r['behaved_correctly']) for r in ok)}/{len(ok)}",
         "faithfulness_scored": len(scored),
+        "scored_by_fallback_judge": sum(
+            1 for r in answered_rows if r.get("judge_model") and r["judge_model"] != judges[0]
+        ),
         "judge_failures": None if args.no_judge else sum(r["faithfulness"] is None for r in answered_rows),
         "faithfulness_mean": round(sum(scored) / len(scored), 3) if scored else None,
         "faithfulness_min": min(scored) if scored else None,
@@ -191,7 +205,8 @@ def main():
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     out = RESULTS_DIR / f"run_{datetime.now():%Y%m%d_%H%M%S}.json"
     out.write_text(json.dumps({
-        "generator": describe("generator"), "judge": describe("judge"),
+        "generator": describe("generator"), "judge": judges[0],
+        "judge_fallback": judges[1] if len(judges) > 1 else None,
         "prompt_version": PROMPT_VERSION, "top_n": TOP_N,
         "summary": summary, "gate": gate, "rows": rows,
     }, indent=2), encoding="utf-8")

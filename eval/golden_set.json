@@ -223,6 +223,120 @@
     "type": "identifier",
     "has_typo": true,
     "variant_of": "q007"
+  },
+  
+  {
+    "id": "q023",
+    "question": "What does the GOVERN 1.1 subcategory say in the NIST AI RMF?",
+    "reference_answer": "Legal and regulatory requirements that involve AI should be understood, managed, and documented.",
+    "source": "nist_ai_rmf_1_0.pdf",
+    "pdf_pages": [27],
+    "answerable": true,
+    "type": "identifier"
+  },
+  {
+    "id": "q024",
+    "question": "What does the MAP 1.5 subcategory say in the NIST AI RMF?",
+    "reference_answer": "The organization's risk tolerances should be determined and documented.",
+    "source": "nist_ai_rmf_1_0.pdf",
+    "pdf_pages": [31],
+    "answerable": true,
+    "type": "identifier"
+  },
+  {
+    "id": "q025",
+    "question": "What does the MANAGE 2.3 subcategory say in the NIST AI RMF?",
+    "reference_answer": "Procedures should be followed to respond to, and recover from, a previously unknown risk once it has been identified.",
+    "source": "nist_ai_rmf_1_0.pdf",
+    "pdf_pages": [37],
+    "answerable": true,
+    "type": "identifier"
+  },
+  {
+    "id": "q026",
+    "question": "What does the PR.DS-11 subcategory say in the NIST Cybersecurity Framework 2.0?",
+    "reference_answer": "Backups of data should be created, protected, maintained, and tested.",
+    "source": "nist_csf_2_0.pdf",
+    "pdf_pages": [25],
+    "answerable": true,
+    "type": "identifier",
+    "must_include": ["backup", "tested"]
+  },
+  {
+    "id": "q027",
+    "question": "What does task PW.1.1 say in the SSDF?",
+    "reference_answer": "Use forms of risk modeling, such as threat modeling, attack modeling, or attack surface mapping, to help assess the security risk of the software.",
+    "source": "nist_sp_800_218.pdf",
+    "pdf_pages": [20],
+    "answerable": true,
+    "type": "identifier",
+    "must_include": ["risk model", "threat model"]
+  },
+  {
+    "id": "q028",
+    "question": "Why does the NIST AI RMF say that trying to eliminate all negative AI risk can be counterproductive?",
+    "reference_answer": "Because not all incidents and failures can be eliminated. Unrealistic expectations about risk can lead organizations to allocate resources badly, which makes risk triage inefficient or impractical and wastes scarce resources. A risk management culture helps them see that AI risks differ, so resources can be allocated purposefully.",
+    "source": "nist_ai_rmf_1_0.pdf",
+    "pdf_pages": [12],
+    "answerable": true,
+    "type": "semantic"
+  },
+  {
+    "id": "q029",
+    "question": "What three categories of AI bias does the NIST AI RMF identify?",
+    "reference_answer": "Systemic bias, computational and statistical bias, and human-cognitive bias.",
+    "source": "nist_ai_rmf_1_0.pdf",
+    "pdf_pages": [23],
+    "answerable": true,
+    "type": "semantic",
+    "must_include": ["systemic", "statistical", "cognitive"]
+  },
+  {
+    "id": "q030",
+    "question": "What are the four Tiers in the NIST Cybersecurity Framework 2.0, and what progression do they describe?",
+    "reference_answer": "Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4). They describe a progression from informal, ad hoc responses to approaches that are agile, risk-informed, and continuously improving.",
+    "source": "nist_csf_2_0.pdf",
+    "pdf_pages": [12, 13],
+    "answerable": true,
+    "type": "semantic",
+    "must_include": ["partial", "risk informed", "repeatable", "adaptive"]
+  },
+  {
+    "id": "q031",
+    "question": "What three reasons does the SSDF give for integrating secure development practices throughout the software development life cycle?",
+    "reference_answer": "To reduce the number of vulnerabilities in released software, to reduce the potential impact of exploiting vulnerabilities that are undetected or unaddressed, and to address the root causes of vulnerabilities so they do not recur.",
+    "source": "nist_sp_800_218.pdf",
+    "pdf_pages": [10],
+    "answerable": true,
+    "type": "semantic",
+    "must_include": ["root cause"]
+  },
+  {
+    "id": "q032",
+    "question": "What actions does the AI RMF Playbook suggest for GOVERN 1.1?",
+    "reference_answer": null,
+    "source": null,
+    "pdf_pages": null,
+    "answerable": false,
+    "type": "unanswerable"
+  },
+  {
+    "id": "q033",
+    "question": "What implementation examples does the CSF 2.0 give for subcategory GV.RM-02?",
+    "reference_answer": null,
+    "source": null,
+    "pdf_pages": null,
+    "answerable": false,
+    "type": "unanswerable"
+  },
+  {
+    "id": "q034",
+    "question": "What does the NIST AI RMF say about prompt injection attacks?",
+    "reference_answer": null,
+    "source": null,
+    "pdf_pages": null,
+    "answerable": false,
+    "type": "unanswerable"
   }
- 
 ]
+ 

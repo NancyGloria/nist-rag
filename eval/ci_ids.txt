@@ -5,11 +5,11 @@ q004
 q007
 q009
 q013
-q014
-q015
 q017
 q018
 q019
+q027
+q029
 q003   # off-topic, declined by the score gate with no LLM call
 q012   # off-topic, same
 q020   # in-domain unanswerable

@@ -8,7 +8,16 @@
       17
     ],
     "answerable": true,
-    "type": "semantic"
+    "type": "semantic",
+    "must_include": [
+      "valid",
+      "safe",
+      "secure",
+      "accountable",
+      "explainable",
+      "privacy",
+      "fair"
+    ]
   },
   {
     "id": "q002",
@@ -206,7 +215,13 @@
       13
     ],
     "answerable": true,
-    "type": "semantic"
+    "type": "semantic",
+    "must_include": [
+      "Prepare",
+      "Protect",
+      "Produce",
+      "Respond"
+    ]
   },
   {
     "id": "q018",
@@ -376,7 +391,8 @@
       "partial",
       "risk informed",
       "repeatable",
-      "adaptive"
+      "adaptive",
+      "ad hoc"
     ]
   },
   {

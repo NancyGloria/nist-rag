@@ -94,7 +94,7 @@ jobs:
       - name: Run the evaluation gate
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python -m eval.run_eval --ids-file eval/ci_ids.txt --gate --pause 25
+        run: python -m eval.run_eval --ids-file eval/ci_ids.txt --gate --pause 40
 
       - name: Upload results
         if: always()

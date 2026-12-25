@@ -1,5 +1,9 @@
-# PROVISIONAL: calibrate after repeated full runs.
+# Calibrated on two identical runs of the 15-question CI subset (eval/ci_ids.txt).
+# Both gave faithfulness 1.0 on all 11 answered questions, so no spread was measured.
+# The numbers below are set by reasoning about tolerance, not by a measured spread:
+#   one judge outlier (about 0.33, seen once on q030) lowers the mean to about 0.94;
+#   three such outliers lower it to about 0.82 and fail the build.
 min_faithfulness_mean: 0.85
-max_false_answers: 0            # unanswerable questions that got an answer
-max_false_refusal_rate: 0.15    # share of answerable questions that were declined
-max_infra_failure_rate: 0.20    # share of questions with generation or judge errors
+max_false_answers: 0
+max_false_refusal_rate: 0.15
+max_infra_failure_rate: 0.20
